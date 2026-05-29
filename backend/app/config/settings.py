@@ -44,9 +44,11 @@ class Settings(BaseSettings):
     chunk_size: int = 1000
     chunk_overlap: int = 200
 
-    # HuggingFace sentence-transformers model (downloaded on first use)
+    # huggingface = local MiniLM (dev) | gemini = API embeddings (Render production)
+    embedding_provider: str = "huggingface"
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
-    embedding_device: str = "cpu"  # use "cuda" if you have a NVIDIA GPU
+    embedding_device: str = "cpu"
+    gemini_embedding_model: str = "models/text-embedding-004"
 
     # ChromaDB persistent storage (relative to backend/)
     chroma_persist_dir: str = "chroma_data"

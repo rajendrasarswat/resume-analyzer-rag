@@ -18,7 +18,7 @@ User Browser
 1. Push the project to **GitHub** (do not commit `.env` files).
 2. Have a **Gemini API key**: https://aistudio.google.com/apikey
 3. Free tiers have limits:
-   - **Render free**: 512 MB RAM — first embed may be slow; service sleeps after inactivity.
+   - **Render free**: 512 MB RAM — use `EMBEDDING_PROVIDER=gemini` (no PyTorch). Service sleeps when idle.
    - **Vercel free**: fine for the React app.
    - **Gemini free**: rate limits apply.
 
@@ -53,7 +53,8 @@ User Browser
 | `ENVIRONMENT` | `production` |
 | `CORS_ORIGINS` | `https://YOUR-APP.vercel.app` (update after Vercel deploy) |
 | `CORS_ORIGIN_REGEX` | `https://.*\.vercel\.app` |
-| `HF_HOME` | `/opt/render/project/src/backend/.cache/huggingface` |
+| `EMBEDDING_PROVIDER` | `gemini` (required on 512MB free tier) |
+| `GEMINI_EMBEDDING_MODEL` | `models/text-embedding-004` |
 
 5. Click **Create Web Service**. First build takes **10–20 minutes** (PyTorch + models).
 
@@ -67,9 +68,9 @@ Open:
 
 ### Render notes
 
+- **Out of memory (512MB)**: The repo uses `requirements-render.txt` + `EMBEDDING_PROVIDER=gemini` so PyTorch is **not** installed on Render. If you still see OOM, upgrade to a 2GB plan or redeploy after pulling latest code.
 - **Cold start**: free tier sleeps; first request after idle may take 30–60s.
 - **Disk**: uploads/Chroma live on server disk — data can be lost on redeploy. OK for demos; production uses S3 + hosted vector DB.
-- **Memory**: if build fails, upgrade plan or use a lighter embedding strategy.
 
 **Blueprint option**: use `backend/render.yaml` → Render **New Blueprint**.
 
@@ -158,7 +159,8 @@ Update `CORS_ORIGINS` with the custom frontend domain.
 | CORS error | Match Vercel URL in `CORS_ORIGINS` on Render |
 | 502 / timeout on Render | Cold start — wait and retry; check logs |
 | 429 Gemini | Quota — wait or change model |
-| Build OOM on Render | Upgrade plan or reduce dependencies |
+| Build OOM on Render | Use `requirements-render.txt` build; set `EMBEDDING_PROVIDER=gemini` |
+| Ran out of memory 512MB | Same — do not use local HuggingFace on free tier |
 | `VITE_API_URL` wrong | Rebuild Vercel after changing env var |
 
 ---

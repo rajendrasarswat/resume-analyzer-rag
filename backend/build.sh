@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Render build script — CPU-only PyTorch (smaller) + app dependencies
+# Render build — lightweight deps (no PyTorch). Uses Gemini embeddings API.
 set -euo pipefail
 
 pip install --upgrade pip
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements.txt
+pip install -r requirements-render.txt
